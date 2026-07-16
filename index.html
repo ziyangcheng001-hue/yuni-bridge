@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8fa">
+  <meta name="description" content="屿你桥，局域网内的双向文件传输工具">
+  <title>屿你桥</title>
+  <script>
+    if (/\.trycloudflare\.com$/i.test(location.hostname)) {
+      document.documentElement.classList.add('is-pairing-pending');
+    }
+  </script>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/assets/yuni-mark.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header enter enter--drop">
+      <a class="brand" href="#send" aria-label="屿你桥首页">
+        <span class="brand__mark"><img src="/assets/yuni-mark-black.png" alt=""></span>
+        <span class="brand__text"><strong>屿你桥</strong><small>YuNi Bridge</small></span>
+      </a>
+
+      <button class="identity-button" id="identityButton" type="button" aria-label="修改设备名称">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="identity-button__copy"><small>本机设备</small><strong id="deviceName">正在连接</strong></span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </header>
+
+    <nav class="view-switcher" aria-label="功能切换" data-active-view="send">
+      <span class="view-switcher__liquid" aria-hidden="true"></span>
+      <button class="view-switcher__item is-active" type="button" data-view="send">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
+        <span>发送</span>
+      </button>
+      <button class="view-switcher__item" type="button" data-view="inbox">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h4l2 3h4l2-3h4"/></svg>
+        <span>收件箱</span><span class="inbox-badge" id="inboxBadge" hidden>0</span>
+      </button>
+    </nav>
+
+    <div class="offline-banner" id="offlineBanner" role="status" hidden>
+      <span>服务连接中断，正在自动重连</span>
+      <button id="retryButton" type="button">立即重试</button>
+    </div>
+
+    <section class="host-access-panel enter enter--up" id="hostAccessPanel" aria-label="电脑连接信息" hidden>
+      <div class="connect-card" id="connectCard" hidden>
+        <div class="connect-card__copy"><small>局域网地址</small><strong id="connectUrl">正在获取地址</strong></div>
+        <button class="icon-button" id="copyUrlButton" type="button" aria-label="复制局域网地址" title="复制局域网地址">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+      </div>
+      <div class="remote-card" id="remoteCard" hidden>
+        <div class="remote-card__header">
+          <span class="remote-card__icon">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+          </span>
+          <div class="remote-card__copy"><small>公网地址</small><strong id="remoteUrl">正在建立通道</strong></div>
+          <button class="icon-button" id="copyRemoteUrlButton" type="button" aria-label="复制公网地址" title="复制公网地址">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
+          </button>
+        </div>
+        <div class="remote-card__pairing">
+          <div><small>一次性配对码</small><strong id="pairingCode">--- ---</strong><span id="pairingExpiry">10 分钟有效</span></div>
+          <button class="icon-button" id="rotatePairingButton" type="button" aria-label="更换配对码" title="更换配对码">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5M18.4 9A7 7 0 0 0 6.1 6.1L4 9m16 6-2.1 2.9A7 7 0 0 1 5.6 15"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <section class="view is-active" id="sendView" data-view-panel="send">
+        <div class="view-heading enter enter--up">
+          <div><p class="eyebrow">发送文件</p><h1>选择接收设备</h1></div>
+          <p id="deviceSummary">正在发现同一网络中的设备</p>
+        </div>
+
+        <div class="send-layout">
+          <section class="device-column enter enter--left" aria-labelledby="deviceListTitle">
+            <div class="section-title-row">
+              <h2 id="deviceListTitle">附近设备</h2>
+              <button class="icon-button" id="refreshButton" type="button" aria-label="刷新设备" title="刷新设备">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5M18.4 9A7 7 0 0 0 6.1 6.1L4 9m16 6-2.1 2.9A7 7 0 0 1 5.6 15"/></svg>
+              </button>
+            </div>
+            <div class="device-list" id="deviceList" role="listbox" aria-label="接收设备"></div>
+            <div class="device-empty" id="deviceEmpty" hidden>
+              <span class="empty-symbol">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.6A10.7 10.7 0 0 1 19 12.6M8.5 16a5.7 5.7 0 0 1 7 0M12 20h.01M2 9a15 15 0 0 1 20 0"/></svg>
+              </span>
+              <strong>还没有其他设备</strong>
+              <span>在另一台设备上打开上方地址</span>
+            </div>
+          </section>
+
+          <section class="composer enter enter--scale" aria-labelledby="composerTitle">
+            <div class="composer__header">
+              <div><p class="eyebrow">准备发送</p><h2 id="composerTitle">添加文件或文件夹</h2></div>
+              <button class="text-button text-button--danger" id="clearButton" type="button" hidden>清空</button>
+            </div>
+
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="选择要发送的文件">
+              <span class="dropzone__icon">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+              </span>
+              <strong>把文件拖到这里</strong>
+              <span>也可以从设备中选择，支持多文件和完整文件夹</span>
+              <div class="dropzone__actions">
+                <button class="primary-button primary-button--small" id="chooseFilesButton" type="button">选择文件</button>
+                <button class="secondary-button secondary-button--small" id="chooseFolderButton" type="button">选择文件夹</button>
+              </div>
+              <input id="fileInput" type="file" multiple hidden>
+              <input id="folderInput" type="file" multiple webkitdirectory hidden>
+            </div>
+
+            <div class="queue" id="fileQueue" aria-live="polite"></div>
+
+            <div class="transfer-progress" id="transferProgress" hidden>
+              <div class="transfer-progress__meta">
+                <span id="progressLabel">正在准备</span>
+                <span class="transfer-progress__actions"><strong id="progressValue">0%</strong><button class="transfer-cancel" id="cancelTransferButton" type="button" aria-label="取消发送" title="取消发送"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></span>
+              </div>
+              <div class="progress-track"><span id="progressBar"></span></div>
+            </div>
+
+            <div class="composer__footer">
+              <span id="selectionSummary">尚未选择文件</span>
+              <button class="primary-button" id="sendButton" type="button" disabled>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg>
+                <span>发送</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="inboxView" data-view-panel="inbox" hidden>
+        <div class="view-heading">
+          <div><p class="eyebrow">已接收</p><h1>收件箱</h1></div>
+          <div class="heading-actions">
+            <button class="secondary-button secondary-button--small" id="installButton" type="button" hidden>安装到设备</button>
+            <button class="icon-button" id="refreshInboxButton" type="button" aria-label="刷新收件箱" title="刷新收件箱">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5M18.4 9A7 7 0 0 0 6.1 6.1L4 9m16 6-2.1 2.9A7 7 0 0 1 5.6 15"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="inbox-list" id="inboxList"></div>
+        <div class="inbox-empty" id="inboxEmpty" hidden>
+          <span class="empty-symbol empty-symbol--green">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h4l2 3h4l2-3h4"/></svg>
+          </span>
+          <h2>收件箱还是空的</h2>
+          <p>其他设备发来的文件会保存在这里，服务重启后也不会丢失。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="nameModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
+      <div class="modal__header"><div><p class="eyebrow">设备身份</p><h2 id="nameModalTitle">修改设备名称</h2></div><button class="icon-button" id="closeNameModal" type="button" aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <label class="field"><span>设备名称</span><input id="nameInput" type="text" maxlength="48" autocomplete="off"></label>
+      <div class="modal__actions modal__actions--identity"><button class="secondary-button secondary-button--danger" id="unpairButton" type="button" hidden>取消配对</button><button class="secondary-button" id="cancelNameButton" type="button">取消</button><button class="primary-button" id="saveNameButton" type="button">保存</button></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="pairingModal" hidden>
+    <section class="modal pairing-modal" role="dialog" aria-modal="true" aria-labelledby="pairingModalTitle">
+      <div class="pairing-modal__symbol">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2"/><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M12 14v3"/></svg>
+      </div>
+      <p class="eyebrow">远程连接</p>
+      <h2 id="pairingModalTitle">输入配对码</h2>
+      <p class="pairing-modal__desc">在电脑端查看六位配对码，输入后即可连接。</p>
+      <label class="pairing-field">
+        <span>六位配对码</span>
+        <input id="pairingInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000">
+      </label>
+      <p class="field-error" id="pairingError" hidden></p>
+      <button class="primary-button pairing-submit" id="pairingSubmitButton" type="button">连接</button>
+    </section>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="/js/app.js" defer></script>
+</body>
+</html>
