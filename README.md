@@ -78,6 +78,6 @@ If you support the open-source vision of YuNi Bridge and would like to support i
 
 - TRC20: `TBQ7mRU18cEKv1ABwwSbNrgyyBhczAtGks`
 - BSC: `0xfa21c5a56231680a0b655c3be9d81242764f7c21`
-- Or: `603900587-05DBF42A-FBB1-42F4-9740-0119856f7AE1`
+- Or: 
 
 <img width="1242" height="1686" alt="收款码" src="https://github.com/user-attachments/assets/bb9c5653-5a84-44d3-b92e-5e5bea1588fe" />
