@@ -4,7 +4,7 @@ YuNi Bridge is a two-way file transfer tool for local networks. Run a lightweigh
 
 ## Local network mode
 
-1. Double-click `启动.bat`.
+1. Double-click the local launch batch file.
 2. Your computer's browser opens `http://127.0.0.1:53317`.
 3. Connect your phone to the same Wi-Fi network and open the phone access address shown on the computer.
 4. Select a device and files, then send them. The receiving device can download or delete files from its inbox.
@@ -15,16 +15,16 @@ If your phone cannot connect, allow Python through the Windows Firewall on priva
 
 ## Remote mode
 
-1. Double-click `远程启动.bat` and wait for the window to show a public `trycloudflare.com` address.
+1. Double-click the remote launch batch file and wait for the window to show a public `trycloudflare.com` address.
 2. Share that address with the other device. A phone can connect over mobile data or any Wi-Fi network.
 3. On the first connection, enter the six-digit pairing code shown on the computer page or in the launch window.
 4. A successful pairing starts a temporary remote session. The pairing code changes immediately.
 
 The public address uses a temporary Cloudflare Quick Tunnel. It stops working when the remote launch window closes, and a new address is generated at the next launch. Remote sessions and authorization are automatically removed after 10 minutes without activity. Reconnecting requires a new pairing code. Active sessions store only a SHA-256 credential digest, never the plaintext key.
 
-## Android APK
+## Android app
 
-The installable package is at `打包文件/屿你桥-手机端-v2.1.apk`. On first launch, enter the local or public address shown on the computer. The Android Back button returns to the address settings page, where you can reconnect after the computer's IP address changes.
+The installable APK is included in the package files. On first launch, enter the local or public address shown on the computer. The Android Back button returns to the address settings page, where you can reconnect after the computer's IP address changes.
 
 ## Features
 
