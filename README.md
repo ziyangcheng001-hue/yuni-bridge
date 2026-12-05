@@ -1,44 +1,45 @@
-[README.md](https://github.com/user-attachments/files/30072701/README.md)
-# 屿你桥
+# YuNi Bridge
 
-屿你桥是一套局域网双向文件传输工具。电脑运行一个轻量 Python 服务，手机、平板和其他电脑通过浏览器或 Android 客户端加入；设备会自动出现在彼此的列表中。
+YuNi Bridge is a two-way file transfer tool for local networks. Run a lightweight Python service on a computer, then connect phones, tablets, and other computers through a browser or the Android app. Connected devices appear automatically in each other's device lists.
 
-## 直接使用
+## Local network mode
 
-1. 双击 `启动.bat`。
-2. 电脑浏览器会自动打开 `http://127.0.0.1:53317`。
-3. 手机连接同一 Wi-Fi，打开电脑页面显示的“手机访问地址”。
-4. 选择设备和文件后发送；接收端在“收件箱”下载或删除。
+1. Double-click `启动.bat`.
+2. Your computer's browser opens `http://127.0.0.1:53317`.
+3. Connect your phone to the same Wi-Fi network and open the phone access address shown on the computer.
+4. Select a device and files, then send them. The receiving device can download or delete files from its inbox.
 
-电脑收到的文件会持久保存在 `received/日期/传输编号/`。移动设备的待下载文件保存在 `received/.device-inboxes/`，服务重启后仍然存在。
+Files received by the computer are kept in `received/date/transfer-id/`. Files waiting to be downloaded by mobile devices are kept in `received/.device-inboxes/` and remain available after the service restarts.
 
-如果手机无法访问，请允许 Python 通过 Windows 防火墙的“专用网络”，并确认 Wi-Fi 没有启用客户端隔离。
+If your phone cannot connect, allow Python through the Windows Firewall on private networks and check that Wi-Fi client isolation is disabled.
 
-## 远程模式
+## Remote mode
 
-1. 双击 `远程启动.bat`，等待窗口显示 `trycloudflare.com` 公网地址。
-2. 将公网地址发给另一台设备；手机可使用移动数据或任意 Wi-Fi。
-3. 手机首次打开会要求六位配对码，输入电脑页面或启动窗口显示的一次性代码。
-4. 配对成功后会建立临时远程会话，配对码立即自动更换。
+1. Double-click `远程启动.bat` and wait for the window to show a public `trycloudflare.com` address.
+2. Share that address with the other device. A phone can connect over mobile data or any Wi-Fi network.
+3. On the first connection, enter the six-digit pairing code shown on the computer page or in the launch window.
+4. A successful pairing starts a temporary remote session. The pairing code changes immediately.
 
-公网地址是临时 Quick Tunnel，关闭远程启动窗口后立即失效，下次启动会生成新地址。远程设备停止活动超过 10 分钟后会话和授权会自动删除，再次访问必须重新输入配对码。活动会话仅以 SHA-256 凭证摘要保存，不会保存明文密钥。
+The public address uses a temporary Cloudflare Quick Tunnel. It stops working when the remote launch window closes, and a new address is generated at the next launch. Remote sessions and authorization are automatically removed after 10 minutes without activity. Reconnecting requires a new pairing code. Active sessions store only a SHA-256 credential digest, never the plaintext key.
 
 ## Android APK
 
-可安装包位于 `打包文件/屿你桥-手机端-v2.1.apk`。首次打开 APK 时，输入电脑页面显示的局域网地址或公网地址。按 Android 返回键回到地址设置页，可在电脑 IP 变化后重新连接。
+The installable package is at `打包文件/屿你桥-手机端-v2.1.apk`. On first launch, enter the local or public address shown on the computer. The Android Back button returns to the address settings page, where you can reconnect after the computer's IP address changes.
 
-## 已实现
+## Features
 
-- 电脑、手机和平板双向发送
-- 局域网设备自动注册、心跳与离线剔除
-- 多文件、文件夹相对路径和中文文件名
-- 真实上传进度、失败提示和目标离线校验
-- 持久化收件箱、逐文件下载和整批删除
-- 设备名称修改、移动端适配和 PWA 外壳
-- Android 文件选择、地址保存与外部下载
-- 路径清理、接收端鉴权和 8 GB 单次上传限制
+- Two-way transfers between computers, phones, and tablets
+- Automatic registration, heartbeats, and removal of offline devices on the local network
+- Multiple files, relative folder paths, and Unicode filenames
+- Live upload progress, failure messages, and checks that the destination device is online
+- Persistent inboxes, individual file downloads, and bulk deletion
+- Device renaming, mobile layouts, and a Progressive Web App shell
+- Android file selection, saved server addresses, and external downloads
+- Path cleanup, receiver authentication, and an 8 GB per-transfer upload limit
 
-## 验证
+## Verification
+
+Run these commands from the project directory:
 
 ```powershell
 python -m unittest discover -s tests -v
@@ -46,38 +47,29 @@ node --check js/app.js
 python -m py_compile backend/server.py
 ```
 
-Android 构建工具和全部下载缓存位于 `H:\yuni-cache`。项目通过 `android/local.properties` 使用 H 盘 SDK。
+The Android build tools and download caches are stored in `H:\yuni-cache`. The project uses the Android SDK on drive H through `android/local.properties`.
 
-顶部 Liquid Glass 切换控件参考了 [kevinbism/liquid-glass-effect](https://github.com/kevinbism/liquid-glass-effect) 的纯 CSS 玻璃层次思路（MIT License），并针对本项目重写为双段液态滑块。
+The top Liquid Glass switch takes inspiration from the pure CSS glass layering in [kevinbism/liquid-glass-effect](https://github.com/kevinbism/liquid-glass-effect) (MIT License). The switch itself was rewritten for this project as a two-part liquid slider.
 
----
+## Author
 
-# 屿你桥
+Czy — Teenage developer · Shiyan, Hubei, China
 
-Czy — 14岁少年极客 · 湖北十堰
+## License
 
-## License | 授权协议
+This project is released under the MIT License. You may develop, modify, or distribute derivative works, provided that the original copyright notice is retained.
 
-This project is released under the MIT License. You may freely develop, modify, or distribute derivative work, provided that the original copyright notice is retained.
+## Disclaimer
 
-本项目采用 MIT 许可证开源。你可以自由进行二次开发、修改或分发，但必须在衍生项目中保留原作者的版权声明。
+This project is provided for technical exchange and open-source learning. Do not use it for commercial or private purposes that violate applicable laws, regulations, or public morality.
 
-## Disclaimer | 郑重声明
+## Support
 
-This project is provided solely for technical exchange and open-source learning. It must not be used for commercial or private purposes that violate laws, regulations, or public morality.
-
-本项目仅供技术交流与开源学习使用，严禁将其用于任何违反法律法规及公序良俗的商业或私人用途。
-
-## Support | 赞助支持
-
-If you support the open-source vision of YuNi Bridge and would like to support its future development, donations through the channels below are welcome.
-
-如果你认可屿你桥的开源设计理念并希望支持后续发展，欢迎通过下方渠道提供赞助。
+If you support the open-source vision of YuNi Bridge and would like to support its future development, donations are welcome through the following channels.
 
 **USDT**
 
 - TRC20: `TBQ7mRU18cEKv1ABwwSbNrgyyBhczAtGks`
 - BSC: `0xfa21c5a56231680a0b655c3be9d81242764f7c21`
-- Or: 
 
-<img width="1242" height="1686" alt="收款码" src="https://github.com/user-attachments/assets/bb9c5653-5a84-44d3-b92e-5e5bea1588fe" />
+<img width="1242" height="1686" alt="USDT donation QR code" src="https://github.com/user-attachments/assets/bb9c5653-5a84-44d3-b92e-5e5bea1588fe" />
